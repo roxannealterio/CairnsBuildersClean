@@ -51,13 +51,7 @@ var BBC_CONFIG = {
           body: JSON.stringify(payload)
         }).catch(function () {});
       } catch (x) {}
-      f.innerHTML = '<div style="text-align:center;padding:40px 0;">' +
-        '<h3 style="margin-bottom:10px;">Thanks, we\'ve got it.</h3>' +
-        '<p>We\'ll be in touch within one business day. Need us sooner? Call <a href="tel:0419382733" style="color:#D89A1E;font-weight:600;">0419 382 733</a>.</p></div>';
-      try {
-        var top = f.getBoundingClientRect().top + window.pageYOffset - 140;
-        window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
-      } catch (x) { f.scrollIntoView(); }
+      setTimeout(function () { window.location.href = 'thanks.html'; }, 150);
     });
   }
   wire('contactForm', 'cErr');
