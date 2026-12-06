@@ -1,6 +1,7 @@
 /* Cairns Builders Clean */
 var BBC_CONFIG = {
-  formspree: "https://formspree.io/f/xnjkvdoo",   // <-- your Formspree endpoint
+  formsubmit: "https://formsubmit.co/ajax/info@brisbanebuildersclean.com.au", // enquiries to the main inbox
+  cc: "info@cairnsbuildersclean.com.au",
   email: "info@cairnsbuildersclean.com.au"
 };
 
@@ -14,7 +15,7 @@ var BBC_CONFIG = {
   });
 })();
 
-/* forms -> Formspree, with mailto fallback */
+/* forms -> FormSubmit, mailto fallback */
 (function () {
   function wire(formId, errId) {
     var f = document.getElementById(formId);
@@ -35,12 +36,21 @@ var BBC_CONFIG = {
       var label = btn ? btn.innerHTML : '';
       if (btn) { btn.disabled = true; btn.innerHTML = 'Sending...'; }
 
-      fetch(BBC_CONFIG.formspree, {
+      var payload = {};
+      for (var key in data) payload[key] = data[key];
+      payload._subject = 'CAIRNS ' + (formId === 'quoteForm' ? 'quote request' : 'enquiry') + (data.name ? ' from ' + data.name : '') + (data.service ? ' (' + data.service + ')' : '');
+      payload._template = 'table';
+      payload._captcha = 'false';
+      payload._cc = BBC_CONFIG.cc;
+      if (data.email) payload._replyto = data.email;
+
+      fetch(BBC_CONFIG.formsubmit, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: JSON.stringify(data)
-      }).then(function (r) {
-        if (!r.ok) throw new Error('bad response');
+        body: JSON.stringify(payload)
+      }).then(function (r) { return r.json(); })
+      .then(function (j) { if (!j || String(j.success) !== 'true') throw new Error('formsubmit'); })
+      .then(function () {
         f.innerHTML = '<div style="text-align:center;padding:40px 0;">' +
           '<h3 style="margin-bottom:10px;">Thanks, we\'ve got it.</h3>' +
           '<p>We\'ll be in touch within one business day. Need us sooner? Call <a href="tel:0419382733" style="color:#D89A1E;font-weight:600;">0419 382 733</a>.</p></div>';
