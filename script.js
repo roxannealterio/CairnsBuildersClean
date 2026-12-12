@@ -44,14 +44,15 @@ var BBC_CONFIG = {
       payload._cc = BBC_CONFIG.cc;
       if (data.email) payload._replyto = data.email;
 
+      var body = new URLSearchParams();
+      for (var k2 in payload) body.append(k2, payload[k2]);
+      var gone = false;
+      function go() { if (gone) return; gone = true; window.location.href = 'thanks.html'; }
       try {
-        fetch(BBC_CONFIG.formsubmit, {
-          method: 'POST', keepalive: true,
-          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-          body: JSON.stringify(payload)
-        }).catch(function () {});
-      } catch (x) {}
-      setTimeout(function () { window.location.href = 'thanks.html'; }, 150);
+        fetch(BBC_CONFIG.formsubmit, { method: 'POST', headers: { 'Accept': 'application/json' }, body: body })
+          .then(go, go);
+      } catch (x) { go(); }
+      setTimeout(go, 6000);
     });
   }
   wire('contactForm', 'cErr');
