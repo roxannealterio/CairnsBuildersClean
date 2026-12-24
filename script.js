@@ -68,22 +68,23 @@ var BBC_CONFIG = {
         box.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }
       var site = 'Cairns Builders Clean';
-      function post(url, isOk, next) {
-        var ctl = window.AbortController ? new AbortController() : null;
-        var timer = setTimeout(function () { if (ctl) ctl.abort(); }, 15000);
+      var pending = 2;
+      function post(url, isOk) {
         var b2 = new URLSearchParams();
         for (var k4 in payload) b2.append(k4, payload[k4]);
         b2.append('website', site);
-        fetch(url, { method: 'POST', headers: { 'Accept': 'application/json' }, body: b2, signal: ctl ? ctl.signal : undefined })
-          .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) {
-            clearTimeout(timer); if (r.ok && isOk(j)) sent(); else next();
-          }); }, function () { clearTimeout(timer); next(); });
+        var finished = false;
+        function lost() { if (finished) return; finished = true; pending--; if (pending === 0) fail(); }
+        setTimeout(lost, 30000);
+        try {
+          fetch(url, { method: 'POST', headers: { 'Accept': 'application/json' }, body: b2, keepalive: true })
+            .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) {
+              if (r.ok && isOk(j)) { finished = true; sent(); } else lost();
+            }); }, lost);
+        } catch (x) { lost(); }
       }
-      try {
-        post(BBC_CONFIG.formsubmit, function (j) { return j.success === true || j.success === 'true'; }, function () {
-          post(BBC_CONFIG.formspree, function (j) { return j.ok === true; }, fail);
-        });
-      } catch (x) { fail(); }
+      post(BBC_CONFIG.formsubmit, function (j) { return j.success === true || j.success === 'true'; });
+      post(BBC_CONFIG.formspree, function (j) { return j.ok === true; });
     });
   }
   wire('contactForm', 'cErr');
