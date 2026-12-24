@@ -2,6 +2,7 @@
 var BBC_CONFIG = {
   formsubmit: "https://formsubmit.co/ajax/info@brisbanebuildersclean.com.au", // enquiries to the main inbox
   cc: "info@cairnsbuildersclean.com.au",
+  formspree: "https://formspree.io/f/xnjkvdoo",
   email: "info@cairnsbuildersclean.com.au"
 };
 
@@ -66,13 +67,22 @@ var BBC_CONFIG = {
           '<a href="tel:0419382733" style="border:2px solid #111;color:#111;padding:10px 18px;text-decoration:none;font-weight:600">Call 0419 382 733</a></div>';
         box.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }
-      var ctl = window.AbortController ? new AbortController() : null;
-      setTimeout(function () { if (ctl) ctl.abort(); fail(); }, 25000);
-      try {
-        fetch(BBC_CONFIG.formsubmit, { method: 'POST', headers: { 'Accept': 'application/json' }, body: body, signal: ctl ? ctl.signal : undefined })
+      var site = 'Cairns Builders Clean';
+      function post(url, isOk, next) {
+        var ctl = window.AbortController ? new AbortController() : null;
+        var timer = setTimeout(function () { if (ctl) ctl.abort(); }, 15000);
+        var b2 = new URLSearchParams();
+        for (var k4 in payload) b2.append(k4, payload[k4]);
+        b2.append('website', site);
+        fetch(url, { method: 'POST', headers: { 'Accept': 'application/json' }, body: b2, signal: ctl ? ctl.signal : undefined })
           .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) {
-            if (r.ok && (j.success === true || j.success === 'true')) sent(); else fail();
-          }); }, fail);
+            clearTimeout(timer); if (r.ok && isOk(j)) sent(); else next();
+          }); }, function () { clearTimeout(timer); next(); });
+      }
+      try {
+        post(BBC_CONFIG.formspree, function (j) { return j.ok === true; }, function () {
+          post(BBC_CONFIG.formsubmit, function (j) { return j.success === true || j.success === 'true'; }, fail);
+        });
       } catch (x) { fail(); }
     });
   }
