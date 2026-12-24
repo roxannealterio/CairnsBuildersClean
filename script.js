@@ -46,13 +46,34 @@ var BBC_CONFIG = {
 
       var body = new URLSearchParams();
       for (var k2 in payload) body.append(k2, payload[k2]);
-      var gone = false;
-      function go() { if (gone) return; gone = true; window.location.href = 'thanks.html'; }
+      var done = false;
+      function sent() { if (done) return; done = true; window.location.href = 'thanks.html'; }
+      function fail() {
+        if (done) return; done = true;
+        if (btn) { btn.disabled = false; btn.innerHTML = label; }
+        var lines = [];
+        for (var k3 in data) if (data[k3]) lines.push(k3 + ': ' + data[k3]);
+        var mail = 'mailto:' + BBC_CONFIG.email + '?subject=' + encodeURIComponent(payload._subject) + '&body=' + encodeURIComponent(lines.join('\n'));
+        var box = document.getElementById(formId + 'Fail');
+        if (!box) {
+          box = document.createElement('div'); box.id = formId + 'Fail'; box.setAttribute('role', 'alert');
+          box.style.cssText = 'margin-top:16px;padding:18px;border:2px solid #E8B44A;background:#FFF8E8;color:#111;font-size:15px;line-height:1.5';
+          f.appendChild(box);
+        }
+        box.innerHTML = '<strong>Sorry, our form didn\u2019t send.</strong> Your details are still filled in. Please tap below to send them by email, or call us.' +
+          '<div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:12px">' +
+          '<a href="' + mail + '" style="background:#111;color:#fff;padding:12px 18px;text-decoration:none;font-weight:600">Send by email</a>' +
+          '<a href="tel:0419382733" style="border:2px solid #111;color:#111;padding:10px 18px;text-decoration:none;font-weight:600">Call 0419 382 733</a></div>';
+        box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+      var ctl = window.AbortController ? new AbortController() : null;
+      setTimeout(function () { if (ctl) ctl.abort(); fail(); }, 25000);
       try {
-        fetch(BBC_CONFIG.formsubmit, { method: 'POST', headers: { 'Accept': 'application/json' }, body: body })
-          .then(go, go);
-      } catch (x) { go(); }
-      setTimeout(go, 6000);
+        fetch(BBC_CONFIG.formsubmit, { method: 'POST', headers: { 'Accept': 'application/json' }, body: body, signal: ctl ? ctl.signal : undefined })
+          .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) {
+            if (r.ok && (j.success === true || j.success === 'true')) sent(); else fail();
+          }); }, fail);
+      } catch (x) { fail(); }
     });
   }
   wire('contactForm', 'cErr');
