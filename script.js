@@ -80,8 +80,8 @@ var BBC_CONFIG = {
           }); }, function () { clearTimeout(timer); next(); });
       }
       try {
-        post(BBC_CONFIG.formspree, function (j) { return j.ok === true; }, function () {
-          post(BBC_CONFIG.formsubmit, function (j) { return j.success === true || j.success === 'true'; }, fail);
+        post(BBC_CONFIG.formsubmit, function (j) { return j.success === true || j.success === 'true'; }, function () {
+          post(BBC_CONFIG.formspree, function (j) { return j.ok === true; }, fail);
         });
       } catch (x) { fail(); }
     });
