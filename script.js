@@ -69,9 +69,11 @@ var BBC_CONFIG = {
       }
       var site = 'Cairns Builders Clean';
       var pending = 2;
+      var auto = 'Hi ' + (data.name ? data.name.split(' ')[0] : 'there') + ',\n\nThanks for getting in touch with Cairns Builders Clean. We have received your ' + (isQuote ? 'quote request' : 'message') + ' and will come back to you with a fixed, itemised quote within one business day.\n\nIf you have photos or plans of the property, just reply to this email and attach them. It helps us quote accurately.\n\nNeed us sooner? Call or text Roxanne on 0419 382 733.\n\nKind regards,\nRoxanne Alterio\nCairns Builders Clean\ncairnsbuildersclean.com.au';
       function post(url, isOk) {
         var b2 = new URLSearchParams();
         for (var k4 in payload) b2.append(k4, payload[k4]);
+        if (url === BBC_CONFIG.formsubmit && data.email) b2.append('_autoresponse', auto);
         b2.append('website', site);
         var finished = false;
         function lost() { if (finished) return; finished = true; pending--; if (pending === 0) fail(); }
